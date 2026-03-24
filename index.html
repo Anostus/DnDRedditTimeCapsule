@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D Video Post Time Machine</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f2430;
+      --text: #edf2f7;
+      --muted: #a0aec0;
+      --accent: #8b5cf6;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #2d3748;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1a1f2b 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .hero,
+    .panel,
+    .card {
+      background: rgba(23, 26, 33, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 2.4vw, 2.8rem);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 80ch;
+      line-height: 1.6;
+    }
+
+    .hero .month-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #ddd6fe;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 18px;
+      position: sticky;
+      top: 18px;
+      align-self: start;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sub-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sub-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .sub-item:hover {
+      border-color: rgba(139, 92, 246, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .sub-item input { transform: scale(1.08); }
+
+    .sub-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sub-copy strong {
+      font-size: 0.98rem;
+      overflow-wrap: anywhere;
+    }
+
+    .sub-copy span {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+    }
+
+    .secondary {
+      background: #2b3242;
+      color: #e2e8f0;
+      border: 1px solid #3a455b;
+    }
+
+    .tiny {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+
+    .main-col {
+      display: grid;
+      gap: 16px;
+    }
+
+    .status,
+    .summary {
+      padding: 16px 18px;
+    }
+
+    .status-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .status-title h2,
+    .summary h2 {
+      margin: 0;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #e2e8f0;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #2a3140;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #8b5cf6, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    .status-message {
+      color: var(--muted);
+      line-height: 1.55;
+      min-height: 1.5em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--panel-2);
+      border: 1px solid #30384a;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .feed {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #252c3a;
+      color: #dbe4f0;
+      border: 1px solid #364055;
+    }
+
+    .badge.subreddit {
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+
+    .badge.domain {
+      background: rgba(59, 130, 246, 0.12);
+      color: #bfdbfe;
+      border-color: rgba(59, 130, 246, 0.26);
+    }
+
+    .post-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 12px;
+    }
+
+    .post-title a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #374151;
+      background: #202633;
+      color: #edf2f7;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .link-btn:hover {
+      border-color: rgba(139, 92, 246, 0.55);
+    }
+
+    .empty,
+    .error {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #394456;
+      border-radius: 20px;
+      background: rgba(31, 36, 48, 0.7);
+    }
+
+    .error {
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(127, 29, 29, 0.14);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 940px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>D&amp;D Video Post Time Machine</h1>
+      <p>
+        This page looks at the <strong>same month, 12 years earlier</strong>, pulls posts from the selected D&amp;D subreddits,
+        filters for posts that appear to link to videos, and then ranks the results by score.
+      </p>
+      <div class="month-pill" id="targetMonthLabel">Loading target month…</div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>Subreddits</h2>
+        <div class="sub-list" id="subredditList"></div>
+
+        <div class="controls">
+          <div class="button-row">
+            <button class="primary" id="refreshBtn">Refresh feed</button>
+            <button class="secondary" id="toggleBtn">Uncheck all</button>
+          </div>
+        </div>
+
+        <div class="tiny">
+          The broader fallback <strong>r/rpg</strong> is included, but you can toggle it off if you only want D&amp;D-focused communities.
+        </div>
+      </aside>
+
+      <main class="main-col">
+        <section class="panel status">
+          <div class="status-title">
+            <h2>Status</h2>
+            <span id="statusCount" class="badge">0 / 0</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="status-message" id="statusMessage">Preparing…</div>
+        </section>
+
+        <section class="panel summary">
+          <h2>Summary</h2>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <section class="feed" id="feed"></section>
+
+        <div class="footer-note">
+          Data is fetched live in your browser. If your browser blocks cross-origin requests from a local file, serve this page with a tiny local web server instead.
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const SUBREDDITS = [
+      { name: 'dndnext', label: 'r/dndnext', note: '5e-focused' },
+      { name: 'DungeonMasters', label: 'r/DungeonMasters', note: 'DM-only audience' },
+      { name: 'DnD', label: 'r/DnD', note: 'broad D&D hub' },
+      { name: 'DungeonsAndDragons', label: 'r/DungeonsAndDragons', note: 'advice-friendly backup' },
+      { name: 'rpg', label: 'r/rpg', note: 'broader fallback' }
+    ];
+
+    const VIDEO_HOST_KEYWORDS = [
+      'youtube.com',
+      'youtu.be',
+      'vimeo.com',
+      'dailymotion.com',
+      'twitch.tv',
+      'clips.twitch.tv',
+      'blip.tv',
+      'ustream.tv',
+      'livestream.com',
+      'metacafe.com',
+      'veoh.com',
+      'archive.org',
+      'video.google.com'
+    ];
+
+    const VIDEO_FILE_EXTENSIONS = ['.mp4', '.mov', '.webm', '.m4v', '.avi'];
+    const API_ROOT = 'https://api.pullpush.io/reddit/search/submission/';
+    const PAGE_SIZE = 100;
+    const MAX_PAGES_PER_SUB = 30;
+
+    const subredditListEl = document.getElementById('subredditList');
+    const targetMonthLabelEl = document.getElementById('targetMonthLabel');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const statusMessageEl = document.getElementById('statusMessage');
+    const statusCountEl = document.getElementById('statusCount');
+    const progressBarEl = document.getElementById('progressBar');
+    const summaryGridEl = document.getElementById('summaryGrid');
+    const feedEl = document.getElementById('feed');
+
+    let allChecked = true;
+
+    function buildSubredditControls() {
+      const fragment = document.createDocumentFragment();
+      SUBREDDITS.forEach((sub, index) => {
+        const id = `sub-${index}`;
+        const label = document.createElement('label');
+        label.className = 'sub-item';
+        label.innerHTML = `
+          <input type="checkbox" id="${id}" value="${sub.name}" checked>
+          <div class="sub-copy">
+            <strong>${sub.label}</strong>
+            <span>${sub.note}</span>
+          </div>
+        `;
+        fragment.appendChild(label);
+      });
+      subredditListEl.appendChild(fragment);
+    }
+
+    function getSelectedSubs() {
+      return [...subredditListEl.querySelectorAll('input[type="checkbox"]:checked')].map((el) => el.value);
+    }
+
+    function getTargetMonthRange(now = new Date()) {
+      const targetYear = now.getFullYear() - 12;
+      const targetMonth = now.getMonth();
+      const startUtcMs = Date.UTC(targetYear, targetMonth, 1, 0, 0, 0, 0);
+      const endUtcMs = Date.UTC(targetYear, targetMonth + 1, 1, 0, 0, 0, 0);
+      return {
+        targetYear,
+        targetMonth,
+        startEpoch: Math.floor(startUtcMs / 1000),
+        endEpoch: Math.floor(endUtcMs / 1000),
+        label: new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(startUtcMs))
+      };
+    }
+
+    function updateTargetMonthLabel() {
+      const range = getTargetMonthRange();
+      targetMonthLabelEl.textContent = `${range.label} · same month 12 years earlier`;
+      return range;
+    }
+
+    function setProgress(done, total, message) {
+      statusCountEl.textContent = `${done} / ${total}`;
+      progressBarEl.style.width = total > 0 ? `${(done / total) * 100}%` : '0%';
+      statusMessageEl.textContent = message || '';
+    }
+
+    function safeUrl(urlString) {
+      try {
+        return new URL(urlString);
+      } catch {
+        return null;
+      }
+    }
+
+    function looksLikeVideoPost(post) {
+      if (!post) return false;
+      if (post.is_video === true) return true;
+      const url = safeUrl(post.url || '');
+      if (!url) return false;
+      const host = url.hostname.toLowerCase();
+      const path = url.pathname.toLowerCase();
+      if (VIDEO_HOST_KEYWORDS.some((keyword) => host.includes(keyword))) return true;
+      if (VIDEO_FILE_EXTENSIONS.some((ext) => path.endsWith(ext))) return true;
+      return false;
+    }
+
+    function domainFromUrl(urlString) {
+      const url = safeUrl(urlString || '');
+      return url ? url.hostname.replace(/^www\./, '') : 'unknown';
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat().format(value || 0);
+    }
+
+    function formatDate(epochSeconds) {
+      return new Intl.DateTimeFormat(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(new Date(epochSeconds * 1000));
+    }
+
+    function subredditLink(post) {
+      if (post.full_link) return post.full_link;
+      if (post.permalink) return `https://www.reddit.com${post.permalink}`;
+      return `https://www.reddit.com/r/${post.subreddit}/comments/${post.id}/`;
+    }
+
+    async function fetchMonthForSubreddit(subreddit, range) {
+      const posts = [];
+      const seenIds = new Set();
+      let before = range.endEpoch;
+      let pages = 0;
+
+      while (pages < MAX_PAGES_PER_SUB) {
+        const params = new URLSearchParams({
+          subreddit,
+          after: String(range.startEpoch),
+          before: String(before),
+          size: String(PAGE_SIZE),
+          sort: 'desc',
+          sort_type: 'created_utc'
+        });
+
+        const response = await fetch(`${API_ROOT}?${params.toString()}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} while fetching r/${subreddit}`);
+        }
+
+        const payload = await response.json();
+        const batch = Array.isArray(payload.data) ? payload.data : [];
+        if (batch.length === 0) break;
+
+        let oldest = before;
+        for (const post of batch) {
+          if (!post || !post.id || seenIds.has(post.id)) continue;
+          seenIds.add(post.id);
+          posts.push(post);
+          if (typeof post.created_utc === 'number' && post.created_utc < oldest) {
+            oldest = post.created_utc;
+          }
+        }
+
+        pages += 1;
+
+        if (batch.length < PAGE_SIZE) break;
+        if (!(oldest > range.startEpoch)) break;
+        before = oldest - 1;
+      }
+
+      return posts;
+    }
+
+    function renderSummary(results, selectedCount, range) {
+      const uniqueSubs = new Set(results.map((post) => post.subreddit));
+      const topScore = results[0]?.score || 0;
+      summaryGridEl.innerHTML = `
+        <div class="metric">
+          <div class="label">Target month</div>
+          <div class="value">${range.label}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Subreddits queried</div>
+          <div class="value">${selectedCount}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Video-link posts</div>
+          <div class="value">${formatNumber(results.length)}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Subreddits with hits</div>
+          <div class="value">${formatNumber(uniqueSubs.size)}</div>
+        </div>
+        <div class="metric">
+          <div class="label">Top score</div>
+          <div class="value">${formatNumber(topScore)}</div>
+        </div>
+      `;
+    }
+
+    function renderFeed(results) {
+      feedEl.innerHTML = '';
+
+      if (!results.length) {
+        feedEl.innerHTML = `
+          <div class="empty">
+            No video-link posts were found for the selected subreddits in that month.
+          </div>
+        `;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      results.forEach((post) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        const redditUrl = subredditLink(post);
+        const videoUrl = post.url || redditUrl;
+        const domain = domainFromUrl(videoUrl);
+        const author = post.author ? `u/${post.author}` : 'unknown author';
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="badge subreddit">r/${post.subreddit}</span>
+            <span class="badge domain">${domain}</span>
+          </div>
+          <h3 class="post-title"><a href="${redditUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title || '(untitled post)')}</a></h3>
+          <div class="meta">
+            <span>▲ ${formatNumber(post.score)}</span>
+            <span>💬 ${formatNumber(post.num_comments)}</span>
+            <span>by ${escapeHtml(author)}</span>
+            <span>${formatDate(post.created_utc)}</span>
+          </div>
+          <div class="links">
+            <a class="link-btn" href="${redditUrl}" target="_blank" rel="noopener noreferrer">Open Reddit post</a>
+            <a class="link-btn" href="${videoUrl}" target="_blank" rel="noopener noreferrer">Open video link</a>
+          </div>
+        `;
+        fragment.appendChild(card);
+      });
+      feedEl.appendChild(fragment);
+    }
+
+    function renderError(message) {
+      feedEl.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    async function refreshFeed() {
+      const selectedSubs = getSelectedSubs();
+      const range = updateTargetMonthLabel();
+
+      renderSummary([], selectedSubs.length, range);
+      feedEl.innerHTML = '';
+
+      if (!selectedSubs.length) {
+        setProgress(0, 0, 'Select at least one subreddit to build the feed.');
+        renderError('No subreddits selected.');
+        return;
+      }
+
+      refreshBtn.disabled = true;
+      toggleBtn.disabled = true;
+      setProgress(0, selectedSubs.length, `Fetching ${range.label} posts…`);
+
+      const allPosts = [];
+      let completed = 0;
+
+      try {
+        for (const sub of selectedSubs) {
+          setProgress(completed, selectedSubs.length, `Loading r/${sub}…`);
+          const posts = await fetchMonthForSubreddit(sub, range);
+          allPosts.push(...posts);
+          completed += 1;
+          setProgress(completed, selectedSubs.length, `Finished r/${sub}: ${formatNumber(posts.length)} posts scanned.`);
+        }
+
+        const filtered = allPosts
+          .filter((post) => post && post.created_utc >= range.startEpoch && post.created_utc < range.endEpoch)
+          .filter(looksLikeVideoPost)
+          .sort((a, b) => {
+            const scoreDiff = (b.score || 0) - (a.score || 0);
+            if (scoreDiff !== 0) return scoreDiff;
+            return (a.created_utc || 0) - (b.created_utc || 0);
+          });
+
+        renderSummary(filtered, selectedSubs.length, range);
+        renderFeed(filtered);
+        setProgress(selectedSubs.length, selectedSubs.length, `Done. Found ${formatNumber(filtered.length)} video-link posts in ${range.label}.`);
+      } catch (error) {
+        console.error(error);
+        setProgress(completed, selectedSubs.length, 'Fetch failed. See the message below.');
+        renderError(`Could not load the feed: ${error.message}. If you opened this page directly from your file system, try serving it with a small local web server.`);
+      } finally {
+        refreshBtn.disabled = false;
+        toggleBtn.disabled = false;
+      }
+    }
+
+    buildSubredditControls();
+    updateTargetMonthLabel();
+
+    refreshBtn.addEventListener('click', refreshFeed);
+    toggleBtn.addEventListener('click', () => {
+      allChecked = !allChecked;
+      subredditListEl.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+        input.checked = allChecked;
+      });
+      toggleBtn.textContent = allChecked ? 'Uncheck all' : 'Check all';
+    });
+
+    refreshFeed();
+  </script>
+</body>
+</html>
